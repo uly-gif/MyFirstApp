@@ -5,17 +5,50 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:background="@color/background_light">
+    android:background="@color/white"
+    android:padding="16dp">
 
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/question_text_view"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/question_text"
-        android:textSize="@dimen/text_size_title"
-        android:textColor="@color/purple_500"
-        android:padding="@dimen/padding_large"
-        android:gravity="center"/>
+        android:textSize="24sp"
+        android:textColor="@color/black"
+        android:padding="24dp"
+        android:gravity="center"
+        android:minHeight="200dp"
+        android:background="#F0F0F0"
+        android:layout_marginBottom="24dp"/>
 
+    <!-- Горизонтальная линейка для кнопок навигации -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="32dp">
+
+        <ImageButton
+            android:id="@+id/prev_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/left"
+            android:contentDescription="@string/prev_button_description"
+            android:background="?android:attr/selectableItemBackground"
+            android:layout_margin="8dp"/>
+
+        <ImageButton
+            android:id="@+id/next_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/right"
+            android:contentDescription="@string/next_button_description"
+            android:background="?android:attr/selectableItemBackground"
+            android:layout_margin="8dp"/>
+
+    </LinearLayout>
+
+    <!-- Горизонтальная линейка для кнопок ответов -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -23,20 +56,23 @@
 
         <Button
             android:id="@+id/true_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="120dp"
+            android:layout_height="56dp"
             android:text="@string/true_button"
-            android:textSize="@dimen/text_size_button"
-            android:layout_margin="@dimen/margin_medium"
-            android:backgroundTint="@color/purple_500"/>
+            android:textSize="18sp"
+            android:layout_margin="8dp"
+            android:backgroundTint="#4CAF50"
+            android:textColor="@android:color/white"/>
 
         <Button
             android:id="@+id/false_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="120dp"
+            android:layout_height="56dp"
             android:text="@string/false_button"
-            android:textSize="@dimen/text_size_button"
-            android:layout_margin="@dimen/margin_medium"/>
+            android:textSize="18sp"
+            android:layout_margin="8dp"
+            android:backgroundTint="#F44336"
+            android:textColor="@android:color/white"/>
 
     </LinearLayout>
 
