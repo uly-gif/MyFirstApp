@@ -33,7 +33,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/left"
-            android:contentDescription="@string/prev_button_description"
             android:background="?android:attr/selectableItemBackground"
             android:layout_margin="8dp"/>
 
@@ -42,36 +41,46 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/right"
-            android:contentDescription="@string/next_button_description"
             android:background="?android:attr/selectableItemBackground"
             android:layout_margin="8dp"/>
 
     </LinearLayout>
 
-    <!-- Горизонтальная линейка для кнопок ответов -->
+    <!-- Горизонтальная линейка для кнопок ответов и обмана -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:gravity="center">
 
         <Button
             android:id="@+id/true_button"
-            android:layout_width="120dp"
+            android:layout_width="100dp"
             android:layout_height="56dp"
             android:text="@string/true_button"
-            android:textSize="18sp"
-            android:layout_margin="8dp"
+            android:textSize="16sp"
+            android:layout_margin="4dp"
             android:backgroundTint="#4CAF50"
             android:textColor="@android:color/white"/>
 
         <Button
             android:id="@+id/false_button"
-            android:layout_width="120dp"
+            android:layout_width="100dp"
             android:layout_height="56dp"
             android:text="@string/false_button"
-            android:textSize="18sp"
-            android:layout_margin="8dp"
+            android:textSize="16sp"
+            android:layout_margin="4dp"
             android:backgroundTint="#F44336"
+            android:textColor="@android:color/white"/>
+
+        <Button
+            android:id="@+id/deceit_button"
+            android:layout_width="100dp"
+            android:layout_height="56dp"
+            android:text="@string/deceit_button"
+            android:textSize="16sp"
+            android:layout_margin="4dp"
+            android:backgroundTint="@android:color/holo_red_light"
             android:textColor="@android:color/white"/>
 
     </LinearLayout>

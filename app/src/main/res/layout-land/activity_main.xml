@@ -2,7 +2,9 @@
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    >
 
     <!-- Вопрос по центру -->
     <TextView
@@ -12,7 +14,6 @@
         android:layout_gravity="center_horizontal"
         android:text="@string/question_text"
         android:textSize="24sp"
-        android:textColor="@color/purple_500"
         android:padding="24dp"
         android:gravity="center"/>
 
@@ -29,7 +30,9 @@
             android:layout_height="wrap_content"
             android:text="@string/true_button"
             android:textSize="18sp"
-            android:layout_margin="8dp"/>
+            android:layout_margin="8dp"
+            android:backgroundTint="#4CAF50"
+            />
 
         <Button
             android:id="@+id/false_button"
@@ -37,7 +40,9 @@
             android:layout_height="wrap_content"
             android:text="@string/false_button"
             android:textSize="18sp"
-            android:layout_margin="8dp"/>
+            android:layout_margin="8dp"
+            android:backgroundTint="#F44336"
+            />
 
     </LinearLayout>
 
@@ -47,7 +52,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:orientation="horizontal"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="16dp"
+        >
 
         <ImageButton
             android:id="@+id/prev_button"
@@ -57,7 +63,8 @@
             android:src="@drawable/left"
             android:drawablePadding="8dp"
             android:textSize="18sp"
-            android:layout_margin="8dp"/>
+            android:layout_margin="8dp"
+            android:backgroundTint="#ffff"/>
 
         <ImageButton
             android:id="@+id/next_button"
@@ -67,7 +74,8 @@
             android:src="@drawable/right"
             android:drawablePadding="8dp"
             android:textSize="18sp"
-            android:layout_margin="8dp"/>
+            android:layout_margin="8dp"
+            android:backgroundTint="#ffff"/>
 
     </LinearLayout>
 

@@ -14,6 +14,9 @@
     <string name="question_8" translatable="false">Android использует виртуальную машину Dalvik</string>
     <string name="question_9" translatable="false">Последняя версия Android называется Android 15</string>
     <string name="question_10" translatable="false">Android приложения можно писать только на Java</string>
-
+    <string name="warning_text" translatable="false">Вы уверены, что хотите подсмотреть ответ?</string>
+    <string name="show_answer_button" translatable="false">Показать ответ</string>
+    <string name="deceit_button" translatable="false">Обмануть!</string>
+    <string name="judgment_toast" translatable="false">Обманывать нельзя.</string>
 </resources>
 
