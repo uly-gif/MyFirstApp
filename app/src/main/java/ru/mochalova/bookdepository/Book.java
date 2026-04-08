@@ -14,6 +14,7 @@ public class Book {
         mDate = new Date();
     }
 
+
     public UUID getId() { return mId; }
     public String getTitle() { return mTitle; }
     public void setTitle(String title) { mTitle = title; }
@@ -21,5 +22,7 @@ public class Book {
     public void setDate(Date date) { mDate = date; }
     public boolean isReaded() { return mReaded; }
     public void setReaded(boolean readed) { mReaded = readed; }
+
 }
+
 
