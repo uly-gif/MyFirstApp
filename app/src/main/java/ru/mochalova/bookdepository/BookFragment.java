@@ -1,5 +1,8 @@
 package ru.mochalova.bookdepository;
 
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -10,9 +13,11 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.TextView;
+import android.widget.TextView;  // ← Добавлен импорт TextView
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -20,9 +25,13 @@ public class BookFragment extends Fragment {
 
     private static final String TAG = "BookFragment";
     private static final String ARG_BOOK_ID = "book_id";
+    private static final String DIALOG_DATE = "DialogDate";
+    private static final int REQUEST_DATE = 0;
+
     private Book mBook;
     private EditText mTitleField;
     private CheckBox mReadedCheckBox;
+    private TextView mDateButton;  // ← ИСПРАВЛЕНО: Button → TextView
 
     public static BookFragment newInstance(UUID bookId) {
         Bundle args = new Bundle();
@@ -39,6 +48,7 @@ public class BookFragment extends Fragment {
         mBook = BookLab.get(getActivity()).getBook(bookId);
     }
 
+    @SuppressLint("WrongViewCast")
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -61,11 +71,18 @@ public class BookFragment extends Fragment {
             public void afterTextChanged(Editable s) {}
         });
 
-        TextView dateTextView = v.findViewById(R.id.book_date);
-        if (dateTextView != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
-            dateTextView.setText(sdf.format(mBook.getDate()));
-        }
+        mDateButton = v.findViewById(R.id.book_date);
+        updateDate();
+
+        mDateButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FragmentManager manager = getFragmentManager();
+                DateTimeFragment dialog = DateTimeFragment.newInstance(mBook.getDate());
+                dialog.setTargetFragment(BookFragment.this, REQUEST_DATE);
+                dialog.show(manager, DIALOG_DATE);
+            }
+        });
 
         mReadedCheckBox = v.findViewById(R.id.book_reader);
         mReadedCheckBox.setChecked(mBook.isReaded());
@@ -77,6 +94,23 @@ public class BookFragment extends Fragment {
         });
 
         return v;
+    }
+
+    private void updateDate() {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+        mDateButton.setText(sdf.format(mBook.getDate()));
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode != Activity.RESULT_OK) {
+            return;
+        }
+        if (requestCode == REQUEST_DATE) {
+            Date date = (Date) data.getSerializableExtra(DateTimeFragment.EXTRA_DATE);
+            mBook.setDate(date);
+            updateDate();
+        }
     }
 
     @Override
