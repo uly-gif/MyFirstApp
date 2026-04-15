@@ -10,19 +10,40 @@ public class Book {
     private boolean mReaded;
 
     public Book() {
-        mId = UUID.randomUUID();
-        mDate = new Date();
+        this(UUID.randomUUID());
     }
 
+    public Book(UUID id) {
+        mId = id;
+        mDate = new Date();
+        mTitle = "";
+    }
 
-    public UUID getId() { return mId; }
-    public String getTitle() { return mTitle; }
-    public void setTitle(String title) { mTitle = title; }
-    public Date getDate() { return mDate; }
-    public void setDate(Date date) { mDate = date; }
-    public boolean isReaded() { return mReaded; }
-    public void setReaded(boolean readed) { mReaded = readed; }
+    public UUID getId() {
+        return mId;
+    }
 
+    public String getTitle() {
+        return mTitle;
+    }
+
+    public void setTitle(String title) {
+        mTitle = title;
+    }
+
+    public Date getDate() {
+        return mDate;
+    }
+
+    public void setDate(Date date) {
+        mDate = date;
+    }
+
+    public boolean isReaded() {
+        return mReaded;
+    }
+
+    public void setReaded(boolean readed) {
+        mReaded = readed;
+    }
 }
-
-

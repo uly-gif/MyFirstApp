@@ -1,23 +1,22 @@
 package ru.mochalova.bookdepository;
 
 import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.content.ContentValues;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import ru.mochalova.bookdepository.database.BookBaseHelper;
+import ru.mochalova.bookdepository.database.BookCursorWrapper;
+import ru.mochalova.bookdepository.database.BookDbSchema.BookTable;
+
 public class BookLab {
     private static BookLab sBookLab;
-    private List<Book> mBooks;
-
-    private BookLab(Context context) {
-        mBooks = new ArrayList<>();
-        for (int i = 0; i < 100; i++) {
-            Book book = new Book();
-            book.setTitle("Книга " + i);
-            book.setReaded(i % 2 == 0);
-            mBooks.add(book);
-        }
-    }
+    private Context mContext;
+    private SQLiteDatabase mDatabase;
 
     public static BookLab get(Context context) {
         if (sBookLab == null) {
@@ -26,16 +25,80 @@ public class BookLab {
         return sBookLab;
     }
 
+    private BookLab(Context context) {
+        mContext = context.getApplicationContext();
+        mDatabase = new BookBaseHelper(mContext).getWritableDatabase();
+    }
+
+    public void addBook(Book book) {
+        ContentValues values = getContentValues(book);
+        mDatabase.insert(BookTable.NAME, null, values);
+    }
+
+    public void updateBook(Book book) {
+        String uuidString = book.getId().toString();
+        ContentValues values = getContentValues(book);
+        mDatabase.update(BookTable.NAME, values,
+                BookTable.Cols.UUID + " = ?",
+                new String[]{uuidString});
+    }
+
+    public void deleteBook(Book book) {
+        String uuidString = book.getId().toString();
+        mDatabase.delete(BookTable.NAME, BookTable.Cols.UUID + " = ?",
+                new String[]{uuidString});
+    }
+
     public List<Book> getBooks() {
-        return mBooks;
+        List<Book> books = new ArrayList<>();
+        BookCursorWrapper cursor = queryBooks(null, null);
+        try {
+            cursor.moveToFirst();
+            while (!cursor.isAfterLast()) {
+                books.add(cursor.getBook());
+                cursor.moveToNext();
+            }
+        } finally {
+            cursor.close();
+        }
+        return books;
     }
 
     public Book getBook(UUID id) {
-        for (Book book : mBooks) {
-            if (book.getId().equals(id)) {
-                return book;
+        BookCursorWrapper cursor = queryBooks(
+                BookTable.Cols.UUID + " = ?",
+                new String[]{id.toString()}
+        );
+        try {
+            if (cursor.getCount() == 0) {
+                return null;
             }
+            cursor.moveToFirst();
+            return cursor.getBook();
+        } finally {
+            cursor.close();
         }
-        return null;
+    }
+
+    private BookCursorWrapper queryBooks(String whereClause, String[] whereArgs) {
+        Cursor cursor = mDatabase.query(
+                BookTable.NAME,
+                null,
+                whereClause,
+                whereArgs,
+                null,
+                null,
+                null
+        );
+        return new BookCursorWrapper(cursor);
+    }
+
+    private static ContentValues getContentValues(Book book) {
+        ContentValues values = new ContentValues();
+        values.put(BookTable.Cols.UUID, book.getId().toString());
+        values.put(BookTable.Cols.TITLE, book.getTitle());
+        values.put(BookTable.Cols.DATE, book.getDate().getTime());
+        values.put(BookTable.Cols.READED, book.isReaded() ? 1 : 0);
+        return values;
     }
 }
