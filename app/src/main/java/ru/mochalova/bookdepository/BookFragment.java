@@ -1,10 +1,14 @@
 package ru.mochalova.bookdepository;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
@@ -19,19 +23,20 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -43,8 +48,8 @@ public class BookFragment extends Fragment {
     private static final String ARG_BOOK_ID = "book_id";
     private static final String DIALOG_DATE = "DialogDate";
     private static final int REQUEST_DATE = 0;
-    private static final int REQUEST_PICK_IMAGE = 1;
-    private static final int REQUEST_TAKE_PHOTO = 2;
+    private static final int REQUEST_PHOTO = 1;
+    private static final int REQUEST_CAMERA_PERMISSION = 2;
 
     private Book mBook;
     private EditText mTitleField;
@@ -52,10 +57,10 @@ public class BookFragment extends Fragment {
     private TextView mDateButton;
     private Button mReportButton;
     private Button mBrowserButton;
-    private Button mPickImageButton;
-    private Button mSendImageButton;
-    private ImageView mCoverImageView;
-    private Uri mImageUri;
+    private ImageButton mPhotoButton;
+    private ImageView mPhotoView;
+    private File mPhotoFile;
+    private Intent mCaptureImage;
 
     public static BookFragment newInstance(UUID bookId) {
         Bundle args = new Bundle();
@@ -71,6 +76,7 @@ public class BookFragment extends Fragment {
         setHasOptionsMenu(true);
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
+        mPhotoFile = BookLab.get(getActivity()).getPhotoFile(mBook);
     }
 
     @Override
@@ -136,7 +142,6 @@ public class BookFragment extends Fragment {
             }
         });
 
-        // Настройка кнопки отправки отчёта
         mReportButton = v.findViewById(R.id.book_report);
         mReportButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -158,7 +163,6 @@ public class BookFragment extends Fragment {
             }
         });
 
-        // Настройка кнопки открытия в браузере
         mBrowserButton = v.findViewById(R.id.book_browser);
         mBrowserButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -178,58 +182,66 @@ public class BookFragment extends Fragment {
             }
         });
 
-        // Настройка кнопки выбора изображения
-        mCoverImageView = v.findViewById(R.id.book_cover);
-        mPickImageButton = v.findViewById(R.id.pick_image_button);
-        mPickImageButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(Intent.ACTION_PICK);
-                intent.setType("image/*");
+        mPhotoButton = v.findViewById(R.id.book_camera);
+        mPhotoView = v.findViewById(R.id.book_photo);
 
-                PackageManager packageManager = getActivity().getPackageManager();
-                if (intent.resolveActivity(packageManager) != null) {
-                    startActivityForResult(intent, REQUEST_PICK_IMAGE);
-                } else {
-                    Toast.makeText(getActivity(),
-                            "Нет приложения для выбора изображения",
-                            Toast.LENGTH_SHORT).show();
-                }
+        // Создаем интент для камеры
+        mCaptureImage = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+        PackageManager packageManager = getActivity().getPackageManager();
+        boolean canTakePhoto = mPhotoFile != null && mCaptureImage.resolveActivity(packageManager) != null;
+
+        if (canTakePhoto) {
+            Uri uri;
+            if (Build.VERSION.SDK_INT < 24) {
+                uri = Uri.fromFile(mPhotoFile);
+            } else {
+                uri = FileProvider.getUriForFile(getActivity(),
+                        getActivity().getPackageName() + ".provider",
+                        mPhotoFile);
             }
-        });
+            mCaptureImage.putExtra(MediaStore.EXTRA_OUTPUT, uri);
 
-        // Настройка кнопки отправки изображения
-        mSendImageButton = v.findViewById(R.id.send_image_button);
-        mSendImageButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (mImageUri == null) {
-                    Toast.makeText(getActivity(),
-                            "Сначала выберите обложку книги",
-                            Toast.LENGTH_SHORT).show();
-                    return;
+            mPhotoButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    checkCameraPermissionAndTakePhoto();
                 }
+            });
+        } else {
+            mPhotoButton.setEnabled(false);
+        }
 
-                Intent intent = new Intent(Intent.ACTION_SEND);
-                intent.setType("image/*");
-                intent.putExtra(Intent.EXTRA_STREAM, mImageUri);
-                intent.putExtra(Intent.EXTRA_TEXT, getBookReport());
-                intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.book_report_subject));
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-                PackageManager packageManager = getActivity().getPackageManager();
-                if (intent.resolveActivity(packageManager) != null) {
-                    Intent chooserIntent = Intent.createChooser(intent, "Отправить обложку с отчётом");
-                    startActivity(chooserIntent);
-                } else {
-                    Toast.makeText(getActivity(),
-                            "Нет приложений для отправки изображений",
-                            Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
+        updatePhotoView();
 
         return v;
+    }
+
+    private void checkCameraPermissionAndTakePhoto() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            // Проверяем разрешение на камеру
+            if (ContextCompat.checkSelfPermission(getActivity(), Manifest.permission.CAMERA)
+                    != PackageManager.PERMISSION_GRANTED) {
+                // Запрашиваем разрешение
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA_PERMISSION);
+            } else {
+                // Разрешение уже есть, запускаем камеру
+                startActivityForResult(mCaptureImage, REQUEST_PHOTO);
+            }
+        } else {
+            // Для Android ниже 6.0 разрешения не нужны
+            startActivityForResult(mCaptureImage, REQUEST_PHOTO);
+        }
+    }
+
+    private void updatePhotoView() {
+        if (mPhotoFile == null || !mPhotoFile.exists()) {
+            mPhotoView.setImageDrawable(null);
+        } else {
+            Bitmap bitmap = PictureUtils.getScaledBitmap(
+                    mPhotoFile.getPath(), getActivity());
+            mPhotoView.setImageBitmap(bitmap);
+        }
     }
 
     private String getBookReport() {
@@ -266,12 +278,24 @@ public class BookFragment extends Fragment {
             Date date = (Date) data.getSerializableExtra(DateTimeFragment.EXTRA_DATE);
             mBook.setDate(date);
             updateDate();
-        } else if (requestCode == REQUEST_PICK_IMAGE && data != null) {
-            mImageUri = data.getData();
-            if (mImageUri != null) {
-                mCoverImageView.setImageURI(mImageUri);
-                mCoverImageView.setVisibility(View.VISIBLE);
-                Toast.makeText(getActivity(), "Обложка выбрана", Toast.LENGTH_SHORT).show();
+        } else if (requestCode == REQUEST_PHOTO) {
+            updatePhotoView();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == REQUEST_CAMERA_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                // Разрешение получено, запускаем камеру
+                startActivityForResult(mCaptureImage, REQUEST_PHOTO);
+            } else {
+                Toast.makeText(getActivity(),
+                        "Для добавления фото требуется разрешение на камеру",
+                        Toast.LENGTH_SHORT).show();
             }
         }
     }
