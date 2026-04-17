@@ -25,7 +25,11 @@
             </intent-filter>
         </activity>
 
-
+        <!-- NotificationDemoActivity -->
+        <activity
+            android:name=".NotificationDemoActivity"
+            android:label="Уведомления"
+            android:exported="false" />
 
     </application>
 
